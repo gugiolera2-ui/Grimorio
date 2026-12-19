@@ -2,7 +2,7 @@
 // poi serve dalla cache aggiornando in background (funziona offline).
 // Per pubblicare una nuova versione basta aumentare APP_VERSION.
 
-const APP_VERSION = '4.0.0';
+const APP_VERSION = '5.0.0-redirect';
 const CACHE_NAME = `grimorio-v${APP_VERSION}`;
 
 const ASSETS = [
