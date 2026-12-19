@@ -1,123 +1,115 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    
-    <!-- PWA Metatags -->
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#c28f2c">
-    
-    <!-- iOS support -->
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Grimorio v.3.1">
-    <link rel="apple-touch-icon" href="icons/icon-192.png">
-    
-    <!-- Windows / IE -->
-    <meta name="msapplication-TileColor" content="#1a1a1a">
-    <meta name="msapplication-TileImage" content="icons/icon-144.png">
-    
-    <title>Grimorio v.3.1 - D&D 5e Spell Manager</title>
-    <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1a1a1a">
+  <meta name="description" content="Grimorio per incantatori D&D 5e: incantesimi preparati, slot, risorse di classe e archivio completo.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Grimorio">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+  <title>Grimorio — Incantesimi D&amp;D 5e</title>
 </head>
 <body>
-    <div class="app">
-        <!-- Header con nome personaggio e CD/ATK -->
-        <div class="header">
-            <div class="version-badge">
-                <span class="version-text">Grimorio v.3.1</span>
-            </div>
-            <div class="stats-row">
-                <div id="quick-stats" class="quick-stats">
-                    <!-- CD e ATK verranno inseriti qui -->
-                </div>
-                <button id="long-rest-btn" class="rest-btn">🛏️ Riposo Lungo</button>
-                <button id="settings-btn" class="settings-btn" title="Impostazioni">⚙️</button>
-            </div>
-            <div id="slot-tracker" class="slot-tracker">
-                <!-- Slot incantesimi -->
-            </div>
-        </div>
-
-        <!-- Tab Navigation -->
-        <div class="tab-nav">
-            <button id="combat-tab" class="tab-btn active" data-tab="combat">⚔️ Lancio</button>
-            <button id="archive-tab" class="tab-btn" data-tab="archive">📚 Archivio</button>
-            <button id="stats-tab" class="tab-btn" data-tab="stats">📊 Slot</button>
-            <button id="character-tab" class="tab-btn" data-tab="character">🧙 Personaggio</button>
-        </div>
-
-        <!-- Barra di ricerca -->
-        <div class="search-bar" id="search-bar" style="display: none;">
-            <input type="text" 
-                   id="spell-search" 
-                   placeholder="🔍 Cerca incantesimo..." 
-                   autocomplete="off">
-            <button id="clear-search" class="clear-search-btn">✕</button>
-        </div>
-
-        <!-- Contenuto principale -->
-        <div id="main-view" class="main-view">
-            <!-- Il contenuto viene renderizzato qui -->
-        </div>
+  <header class="app-header">
+    <div class="header-top">
+      <div>
+        <h1>📖 Grimorio</h1>
+        <p id="header-character" class="muted"></p>
+      </div>
+      <div class="header-actions">
+        <span id="quick-stats" class="quick-stats"></span>
+        <button type="button" id="settings-btn" class="btn btn-ghost" aria-label="Impostazioni e tema">⚙️</button>
+      </div>
     </div>
+    <div id="slot-tracker" class="slot-tracker" aria-label="Slot incantesimi"></div>
+    <p id="concentration-banner" class="concentration" hidden></p>
+  </header>
 
-    <!-- Scripts dei dati degli incantesimi -->
-    <script src="data/spells/v5_lvl0.js"></script>
-    <script src="data/spells/v5_lvl1.js"></script>
-    <script src="data/spells/v5_lvl2.js"></script>
-    <script src="data/spells/v5_lvl3.js"></script>
-    <script src="data/spells/v5_lvl4.js"></script>
-    <script src="data/spells/v5_lvl5.js"></script>
-    <script src="data/spells/v5_lvl6.js"></script>
-    <script src="data/spells/v5_lvl7.js"></script>
-    <script src="data/spells/v5_lvl8.js"></script>
-    <script src="data/spells/v5_lvl9.js"></script>
+  <nav class="tab-nav" aria-label="Sezioni">
+    <button type="button" data-tab="cast" class="active">⚔️ Lancio</button>
+    <button type="button" data-tab="archive">📚 Archivio</button>
+    <button type="button" data-tab="slots">📊 Slot</button>
+    <button type="button" data-tab="character">🧙 Personaggio</button>
+  </nav>
 
-    <!-- Scripts dell'applicazione -->
-    <script src="js/database.js"></script>
-    <script src="js/character.js"></script>
-    <script src="js/ui.js"></script>
-    <script src="js/app.js"></script>
+  <main>
+    <p id="notice" class="notice" hidden></p>
 
-    <!-- Service Worker Registration -->
-    <script>
-        if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-            window.addEventListener("load", () => {
-                navigator.serviceWorker.register("./service-worker.js")
-                    .then(registration => {
-                        console.log("✅ Service Worker registrato con successo:", registration.scope);
-                        
-                        // Controlla aggiornamenti
-                        registration.addEventListener("updatefound", () => {
-                            console.log("📦 Nuova versione del Service Worker trovata");
-                            const newWorker = registration.installing;
-                            
-                            newWorker.addEventListener("statechange", () => {
-                                if (newWorker.state === "installed") {
-                                    if (navigator.serviceWorker.controller) {
-                                        console.log("🔄 Nuova versione disponibile. Ricarica per aggiornare.");
-                                        // Qui potresti mostrare una notifica all'utente
-                                    }
-                                }
-                            });
-                        });
-                    })
-                    .catch(error => {
-                        console.error("❌ Registrazione Service Worker fallita:", error);
-                    });
-                    
-                // Controlla aggiornamenti ogni ora
-                setInterval(() => {
-                    navigator.serviceWorker.getRegistration().then(reg => {
-                        if (reg) reg.update();
-                    });
-                }, 60 * 60 * 1000); // 1 ora
-            });
-        } else {
-            console.log("ℹ️ Service Worker non supportato dal browser");
-        }
-    </script>
+    <!-- Lancio: incantesimi preparati -->
+    <section id="section-cast" class="tab-panel" aria-label="Incantesimi preparati">
+      <div class="rest-row">
+        <button type="button" id="short-rest-btn" class="btn">🌙 Riposo breve</button>
+        <button type="button" id="long-rest-btn" class="btn btn-accent">🛏️ Riposo lungo</button>
+      </div>
+      <div id="prepared-list"><p class="empty">Caricamento incantesimi…</p></div>
+    </section>
+
+    <!-- Archivio: tutti gli incantesimi -->
+    <section id="section-archive" class="tab-panel" aria-label="Archivio incantesimi" hidden>
+      <div class="card filters">
+        <input id="spell-search" type="search" autocomplete="off"
+               placeholder="🔍 Cerca nome, scuola, classe, effetto…"
+               aria-label="Cerca incantesimo">
+        <div class="level-chips" id="level-chips" role="group" aria-label="Filtra per livello"></div>
+        <div class="filter-selects">
+          <label>Classe
+            <select id="filter-class"></select>
+          </label>
+          <label>Scuola
+            <select id="filter-school"></select>
+          </label>
+        </div>
+        <div class="filter-toggles">
+          <label><input type="checkbox" id="filter-prepared"> ⭐ Preparati</label>
+          <label><input type="checkbox" id="filter-favorites"> ❤️ Preferiti</label>
+          <label><input type="checkbox" id="filter-ritual"> 📿 Rituali</label>
+          <label><input type="checkbox" id="filter-concentration"> 🎯 Concentrazione</label>
+          <button type="button" id="clear-filters" class="btn btn-small btn-ghost">🔄 Reset</button>
+        </div>
+      </div>
+      <p id="archive-count" class="muted"></p>
+      <div id="archive-list"></div>
+    </section>
+
+    <!-- Slot e risorse -->
+    <section id="section-slots" class="tab-panel" aria-label="Slot e risorse" hidden>
+      <div id="slots-view"></div>
+    </section>
+
+    <!-- Personaggio -->
+    <section id="section-character" class="tab-panel" aria-label="Scheda personaggio" hidden>
+      <div id="character-view"></div>
+    </section>
+  </main>
+
+  <!-- Dettaglio incantesimo -->
+  <dialog id="spell-dialog" class="dialog">
+    <button type="button" class="dialog-close" data-close aria-label="Chiudi">×</button>
+    <div id="spell-detail"></div>
+  </dialog>
+
+  <!-- Scelta slot per il lancio -->
+  <dialog id="cast-dialog" class="dialog">
+    <button type="button" class="dialog-close" data-close aria-label="Chiudi">×</button>
+    <div id="cast-content"></div>
+  </dialog>
+
+  <!-- Impostazioni / temi -->
+  <dialog id="settings-dialog" class="dialog">
+    <button type="button" class="dialog-close" data-close aria-label="Chiudi">×</button>
+    <h3>⚙️ Impostazioni</h3>
+    <p class="muted">Scegli il tema del grimorio.</p>
+    <div id="theme-grid" class="theme-grid"></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>

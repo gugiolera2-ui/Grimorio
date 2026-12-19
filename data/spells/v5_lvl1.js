@@ -1,4 +1,4 @@
-const data_lvl1 =
+export const spellFile =
 {
   "livello": 1,
   "versione": "1.0",

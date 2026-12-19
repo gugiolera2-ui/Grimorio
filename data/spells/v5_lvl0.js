@@ -1,4 +1,4 @@
-const data_lvl0 =
+export const spellFile =
 {
   "livello": 0,
   "versione": "1.0",
@@ -175,7 +175,7 @@ const data_lvl0 =
       "id": "5e_interdizione_alle_lame",
       "nome": "Interdizione alle Lame",
       "scuola": "Abiurazione",
-      "livelo": 0,
+      "livello": 0,
       "lanciatori": ["bardo", "mago", "stregone", "warlock"],
       "tempoLancio": "azione",
       "gittata": "incantatore",
